@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3] - 2026-12-10
+
+### Fixed
+- Sanitize `run_id` when building `stdin-runner.sh` log filenames to prevent path traversal or log creation failures
+- Pass `RUN_DIR` and timeout as positional arguments to `setsid bash -c` and fix `abort` PGID race condition in `stdin-runner.sh`
+- Write the OAuth URL file in `claude-login-url` under `umask 077` to eliminate the brief world-readable window before `chmod 600`
+
 ## [1.4.2] - 2026-11-23
 
 ### Changed

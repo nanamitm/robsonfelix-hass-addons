@@ -33,7 +33,7 @@ if [ -z "$url" ]; then
     exit 1
 fi
 
-printf '%s\n' "$url" > "$OUT"
+(umask 077 && printf '%s\n' "$url" > "$OUT")
 chmod 600 "$OUT"
 
 echo "Login URL saved to: $OUT"
