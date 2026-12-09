@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.16] - 2026-12-10
+
+### Fixed
+- Add `package.json` (`type: module`) to the Codex usage bridge so ESM runs cleanly across Node.js versions
+- Detect missed MQTT PINGRESP timeouts, bound varint remaining-length decoding, and validate CONNACK length/credentials in the usage bridge
+
 ## [0.2.15] - 2026-11-23
 
 ### Fixed

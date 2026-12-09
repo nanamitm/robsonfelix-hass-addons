@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.3] - 2026-12-10
+
+### Fixed
+- Detect missed MQTT PINGRESP timeouts, bound varint remaining-length decoding, validate CONNACK length/credentials, and require `MQTT_HOST` in the usage bridge
+- Add `claudecode/tests/package.json` (`type: module`) so Node.js test runs work consistently across Node 18+
+
 ## [1.4.2] - 2026-11-23
 
 ### Changed
