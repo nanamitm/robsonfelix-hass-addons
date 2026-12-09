@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.16] - 2026-12-10
+
+### Fixed
+- Derive Playwright Browser hostname from add-on `.slug` when Supervisor `/addons` omits `.hostname`
+- Pass `-y` to `npx @playwright/mcp --version` in the Dockerfile so the package is reliably pre-cached during image builds
+- Extend `HEALTHCHECK --start-period` to 300s so startup auto-updates do not mark the add-on unhealthy
+
 ## [0.2.15] - 2026-11-23
 
 ### Fixed
