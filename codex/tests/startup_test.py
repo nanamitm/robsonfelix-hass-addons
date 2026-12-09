@@ -153,3 +153,17 @@ tmp, base, _ = boot(setup=superseded)
 assert (base / 'homeassistant/.codex/AGENTS.md').read_bytes() == current
 tmp.cleanup()
 print('PASS: AGENTS.md is refreshed only while it is the add-on copy')
+
+# Playwright auto-detection derives hostname from .slug when /addons omits .hostname.
+def with_playwright_curl(root):
+    curl = root / 'bin/curl'
+    curl.write_text('#!/bin/bash\necho \'{"data":{"addons":[{"slug":"a1b2c3d4_playwright-browser"}]}}\'\n')
+    curl.chmod(0o755)
+
+
+tmp, base, out = boot({'enable_playwright_mcp': True}, setup=with_playwright_curl)
+config = (base / 'etc/codex/config.toml').read_text()
+assert 'http://a1b2c3d4-playwright-browser:9222' in config, config
+assert 'Found Playwright Browser: a1b2c3d4-playwright-browser' in out, out
+tmp.cleanup()
+print('PASS: Playwright Browser hostname derived from slug')

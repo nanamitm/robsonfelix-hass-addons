@@ -121,8 +121,11 @@ fi
 
 if [ -z "$PLAYWRIGHT_HOST" ] && [ "$ENABLE_PLAYWRIGHT" = "true" ]; then
     echo '[INFO] Auto-detecting Playwright Browser hostname...'
+    # The /addons list endpoint exposes .slug (not .hostname); derive the
+    # deterministic HA hostname by replacing underscores with hyphens when
+    # .hostname is absent.
     PLAYWRIGHT_HOST=$(curl -s -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/addons \
-        | jq -r '.data.addons[] | select(.slug | endswith("playwright-browser") or endswith("_playwright-browser")) | .hostname' \
+        | jq -r '.data.addons[] | select(.slug | test("playwright-browser")) | (.hostname // (.slug | gsub("_"; "-")))' \
         | head -1) || true
     if [ -n "$PLAYWRIGHT_HOST" ] && [ "$PLAYWRIGHT_HOST" != "null" ]; then
         echo "[INFO] Found Playwright Browser: $PLAYWRIGHT_HOST"

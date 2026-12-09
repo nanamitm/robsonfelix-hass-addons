@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Prevent null, empty, or boolean numeric fields from coercing to zero in the usage bridge
+- Derive Playwright Browser hostname from add-on `.slug` when Supervisor `/addons` omits `.hostname`
+- Pass `-y` to `npx @playwright/mcp --version` in the Dockerfile so the package is reliably pre-cached during image builds
+- Extend `HEALTHCHECK --start-period` to 300s so startup auto-updates do not mark the add-on unhealthy
 
 ## [0.2.15] - 2026-11-23
 
