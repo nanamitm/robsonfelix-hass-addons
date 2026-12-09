@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.16] - 2026-12-10
+
+### Fixed
+- Prevent null, empty, or boolean numeric fields from coercing to zero in the usage bridge
+
 ## [0.2.15] - 2026-11-23
 
 ### Fixed

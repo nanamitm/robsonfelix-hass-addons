@@ -6,6 +6,8 @@ const REQUEST_TIMEOUT_MS = 20_000;
 export class UsageError extends Error {}
 
 function number(value) {
+  if (value === null || value === undefined || typeof value === "boolean") return null;
+  if (typeof value === "string" && value.trim() === "") return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
@@ -24,9 +26,16 @@ export function stableTimestamp(value) {
   return new Date(Math.round(milliseconds / 60_000) * 60_000).toISOString();
 }
 
+function scaledAmount(amount, exponent = 2) {
+  const numericAmount = number(amount);
+  const numericExponent = number(exponent);
+  if (numericAmount === null || numericExponent === null) return null;
+  return numericAmount / 10 ** numericExponent;
+}
+
 function money(value) {
   if (!value || value.amount_minor == null) return null;
-  return number(value.amount_minor) / 10 ** number(value.exponent ?? 2);
+  return scaledAmount(value.amount_minor, value.exponent ?? 2);
 }
 
 export function toState(raw, plan = null) {
@@ -38,10 +47,10 @@ export function toState(raw, plan = null) {
   const extraEnabled = extra.is_enabled ?? spend.enabled ?? false;
   const extraUsed = extra.used_credits == null
     ? money(spend.used)
-    : number(extra.used_credits) / 10 ** number(extra.decimal_places ?? 2);
+    : scaledAmount(extra.used_credits, extra.decimal_places ?? 2);
   const extraLimit = extra.monthly_limit == null
     ? money(spend.limit)
-    : number(extra.monthly_limit) / 10 ** number(extra.decimal_places ?? 2);
+    : scaledAmount(extra.monthly_limit, extra.decimal_places ?? 2);
 
   return {
     captured_at: new Date().toISOString(),
