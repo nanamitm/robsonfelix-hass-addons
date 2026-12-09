@@ -4,6 +4,8 @@
 
 ### Fixed
 - Prevent null, empty, or invalid numeric usage and token-expiry fields from coercing to zero in the usage bridge
+- Detect missed MQTT PINGRESP timeouts, bound varint remaining-length decoding, validate CONNACK length/credentials, and require `MQTT_HOST` in the usage bridge
+- Add `claudecode/tests/package.json` (`type: module`) so Node.js test runs work consistently across Node 18+
 
 ## [1.4.2] - 2026-11-23
 

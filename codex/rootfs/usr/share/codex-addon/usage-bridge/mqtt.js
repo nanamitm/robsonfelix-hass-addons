@@ -57,6 +57,7 @@ export class MqttClient extends EventEmitter {
   #socket = null;
   #buffer = Buffer.alloc(0);
   #pingTimer = null;
+  #awaitingPingResp = false;
   #closed = false;
 
   constructor(options) {
@@ -105,10 +106,10 @@ export class MqttClient extends EventEmitter {
     if (username) {
       flags |= 0x80;
       payload.push(encodeString(username));
-    }
-    if (password) {
-      flags |= 0x40;
-      payload.push(encodeString(password));
+      if (password) {
+        flags |= 0x40;
+        payload.push(encodeString(password));
+      }
     }
 
     const variable = Buffer.alloc(4);
@@ -145,13 +146,22 @@ export class MqttClient extends EventEmitter {
 
   #startPing() {
     const interval = Math.max(1, Math.floor(this.options.keepAlive / 2)) * 1000;
-    this.#pingTimer = setInterval(() => this.#write(packet(PINGREQ)), interval);
+    this.#awaitingPingResp = false;
+    this.#pingTimer = setInterval(() => {
+      if (this.#awaitingPingResp) {
+        this.#fail(new Error("broker did not respond to ping"));
+        return;
+      }
+      this.#awaitingPingResp = true;
+      this.#write(packet(PINGREQ));
+    }, interval);
     this.#pingTimer.unref();
   }
 
   #stopPing() {
     if (this.#pingTimer) clearInterval(this.#pingTimer);
     this.#pingTimer = null;
+    this.#awaitingPingResp = false;
   }
 
   #onData(chunk) {
@@ -166,6 +176,10 @@ export class MqttClient extends EventEmitter {
       let byte;
       do {
         if (offset >= this.#buffer.length) return;
+        if (offset > 4) {
+          this.#fail(new Error("malformed MQTT remaining length"));
+          return;
+        }
         byte = this.#buffer[offset++];
         length += (byte & 0x7f) * multiplier;
         multiplier *= 128;
@@ -178,6 +192,10 @@ export class MqttClient extends EventEmitter {
       this.#buffer = this.#buffer.subarray(offset + length);
 
       if (type === CONNACK) {
+        if (body.length < 2) {
+          this.#fail(new Error("malformed MQTT CONNACK packet"));
+          return;
+        }
         const code = body[1];
         if (code !== 0) {
           this.#fail(
@@ -190,7 +208,7 @@ export class MqttClient extends EventEmitter {
         this.#startPing();
         this.emit("connect");
       } else if (type === PINGRESP) {
-        // Nothing to do: the broker is alive, which is the whole point.
+        this.#awaitingPingResp = false;
       }
     }
   }

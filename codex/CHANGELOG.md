@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - Derive Playwright Browser hostname from add-on `.slug` when Supervisor `/addons` omits `.hostname`
 - Pass `-y` to `npx @playwright/mcp --version` in the Dockerfile so the package is reliably pre-cached during image builds
 - Extend `HEALTHCHECK --start-period` to 300s so startup auto-updates do not mark the add-on unhealthy
+- Add `package.json` (`type: module`) to the Codex usage bridge so ESM runs cleanly across Node.js versions
+- Detect missed MQTT PINGRESP timeouts, bound varint remaining-length decoding, and validate CONNACK length/credentials in the usage bridge
 
 ## [0.2.15] - 2026-11-23
 

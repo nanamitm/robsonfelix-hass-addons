@@ -11,6 +11,7 @@ import {
 const pollSeconds = Math.max(60, Number.parseInt(process.env.USAGE_POLL_SECONDS ?? "300", 10) || 300);
 const apiMinIntervalMs = pollSeconds * 1000;
 const baseTopic = process.env.MQTT_BASE_TOPIC || "claude/usage";
+if (!process.env.MQTT_HOST) throw new Error("MQTT_HOST is not set");
 const config = {
   host: process.env.MQTT_HOST, port: Number(process.env.MQTT_PORT) || 1883,
   ssl: process.env.MQTT_SSL === "true", username: process.env.MQTT_USERNAME || undefined,
