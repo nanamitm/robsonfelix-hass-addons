@@ -6,6 +6,9 @@
 - Prevent null, empty, or invalid numeric usage and token-expiry fields from coercing to zero in the usage bridge
 - Detect missed MQTT PINGRESP timeouts, bound varint remaining-length decoding, validate CONNACK length/credentials, and require `MQTT_HOST` in the usage bridge
 - Add `claudecode/tests/package.json` (`type: module`) so Node.js test runs work consistently across Node 18+
+- Sanitize `run_id` when building `stdin-runner.sh` log filenames to prevent path traversal or log creation failures
+- Pass `RUN_DIR` and timeout as positional arguments to `setsid bash -c` and fix `abort` PGID race condition in `stdin-runner.sh`
+- Write the OAuth URL file in `claude-login-url` under `umask 077` to eliminate the brief world-readable window before `chmod 600`
 
 ## [1.4.2] - 2026-11-23
 
