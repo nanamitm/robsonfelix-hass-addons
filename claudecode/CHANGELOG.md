@@ -9,6 +9,8 @@
 - Sanitize `run_id` when building `stdin-runner.sh` log filenames to prevent path traversal or log creation failures
 - Pass `RUN_DIR` and timeout as positional arguments to `setsid bash -c` and fix `abort` PGID race condition in `stdin-runner.sh`
 - Write the OAuth URL file in `claude-login-url` under `umask 077` to eliminate the brief world-readable window before `chmod 600`
+- Recover cleanly from a corrupted or empty `settings.json` during startup by backing it up and resetting instead of aborting before `ttyd` launches
+- Strip `SUPERVISOR_TOKEN`, `HA_TOKEN`, and `HA_URL` from the usage-bridge Node.js child process and guard MQTT `jq` parsing against non-JSON Supervisor responses
 
 ## [1.4.2] - 2026-11-23
 
