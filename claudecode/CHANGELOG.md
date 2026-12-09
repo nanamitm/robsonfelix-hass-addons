@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.3] - 2026-12-10
+
+### Fixed
+- Recover cleanly from a corrupted or empty `settings.json` during startup by backing it up and resetting instead of aborting before `ttyd` launches
+- Strip `SUPERVISOR_TOKEN`, `HA_TOKEN`, and `HA_URL` from the usage-bridge Node.js child process and guard MQTT `jq` parsing against non-JSON Supervisor responses
+
 ## [1.4.2] - 2026-11-23
 
 ### Changed
