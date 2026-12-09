@@ -22,7 +22,8 @@ export async function readClaudeAuth(claudeHome) {
     throw new AuthError(`${authPath} is not valid JSON: ${error.message}`);
   }
   if (!auth?.accessToken) throw new AuthError("Claude OAuth access token is missing - sign in with 'claude'");
-  if (Number(auth.expiresAt) <= Date.now() + 120_000) {
+  const expiresAt = auth.expiresAt == null || auth.expiresAt === "" ? NaN : Number(auth.expiresAt);
+  if (Number.isFinite(expiresAt) && expiresAt <= Date.now() + 120_000) {
     throw new AuthError("Claude OAuth token has expired - use Claude Code once to refresh it");
   }
   return { accessToken: auth.accessToken, plan: auth.subscriptionType ?? auth.rateLimitTier ?? null };

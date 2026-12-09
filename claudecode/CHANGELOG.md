@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.3] - 2026-12-10
+
+### Fixed
+- Prevent null, empty, or invalid numeric usage and token-expiry fields from coercing to zero in the usage bridge
+
 ## [1.4.2] - 2026-11-23
 
 ### Changed
