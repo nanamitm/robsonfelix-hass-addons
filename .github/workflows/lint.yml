@@ -23,7 +23,8 @@ jobs:
         run: |
           python .github/scripts/check_addon_config.py codex
           python .github/scripts/check_addon_config.py claudecode
-          python .github/scripts/check-addon-options.py codex claudecode
+          python .github/scripts/check_addon_config.py antigravity
+          python .github/scripts/check-addon-options.py codex claudecode antigravity
 
   addon-linter:
     name: Add-on linter (advisory)
@@ -41,6 +42,9 @@ jobs:
       - uses: frenck/action-addon-linter@v2
         with:
           path: "./claudecode"
+      - uses: frenck/action-addon-linter@v2
+        with:
+          path: "./antigravity"
 
   usage-bridge:
     name: Usage bridge
@@ -69,6 +73,9 @@ jobs:
         run: |
           bash -n codex/rootfs/usr/bin/codex-addon-start.sh
           bash -n claudecode/rootfs/usr/bin/claudecode-addon-start.sh
+          bash -n antigravity/rootfs/usr/bin/antigravity-addon-start.sh
+          bash -n antigravity/install-antigravity.sh
+          sh -n antigravity/rootfs/usr/local/bin/hass-mcp-addon
           python3 claudecode/tests/startup_test.py
           python3 codex/tests/startup_test.py
 

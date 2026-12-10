@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        addon: [codex, claudecode]
+        addon: [codex, claudecode, antigravity]
         arch: [amd64, aarch64]
         include:
           - arch: amd64
@@ -53,7 +53,15 @@ jobs:
       - name: Check the image
         run: |
           docker run --rm --entrypoint /bin/bash addon-test -c \
-            'ttyd --version && test -s /usr/share/ttyd/index.html && tmux -f /root/.tmux.conf start-server'
+            'ttyd --version && tmux -f /root/.tmux.conf start-server'
+          if [ "${{ matrix.addon }}" != antigravity ]; then
+            docker run --rm --entrypoint test addon-test -s /usr/share/ttyd/index.html
+          fi
+      - name: Check Antigravity CLI
+        if: matrix.addon == 'antigravity'
+        run: |
+          docker run --rm --entrypoint /bin/bash addon-test -c \
+            'agy --version && test -x /usr/local/bin/hass-mcp-addon && command -v hass-mcp'
       - name: Check the Claude Code helpers
         if: matrix.addon == 'claudecode'
         run: |

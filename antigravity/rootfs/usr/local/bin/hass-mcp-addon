@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# The Supervisor token stays in the process environment, never in MCP config.
+if [ -z "${SUPERVISOR_TOKEN:-}" ]; then
+    echo 'Home Assistant Supervisor token is unavailable' >&2
+    exit 1
+fi
+export HA_URL=http://supervisor/core
+export HA_TOKEN="$SUPERVISOR_TOKEN"
+exec hass-mcp

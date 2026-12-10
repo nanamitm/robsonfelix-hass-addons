@@ -10,6 +10,7 @@ Custom add-ons for Home Assistant.
 |--------|-------------|
 | [Codex](codex/) | OpenAI Codex CLI in the sidebar, for automations, debugging, and smart home management |
 | [Claude Code](claudecode/) | Anthropic Claude Code in the sidebar, with built-in MQTT usage and reset-time sensors |
+| [Antigravity CLI](antigravity/) | Google Antigravity CLI in the sidebar, with Home Assistant MCP integration |
 
 ## Installation
 

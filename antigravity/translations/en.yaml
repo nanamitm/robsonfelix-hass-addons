@@ -1,0 +1,19 @@
+configuration:
+  enable_mcp:
+    name: Enable Home Assistant MCP
+    description: Allow Antigravity to query entities and call Home Assistant services.
+  terminal_font_size:
+    name: Terminal font size
+    description: Font size in the web terminal, in pixels.
+  terminal_theme:
+    name: Terminal theme
+    description: Choose a dark or light web terminal theme.
+  working_directory:
+    name: Working directory
+    description: Directory opened when the terminal starts.
+  session_persistence:
+    name: Session persistence
+    description: Keep the shell in tmux across browser reconnects.
+  auto_update_antigravity:
+    name: Update Antigravity on startup
+    description: Check for the latest official CLI release when the add-on starts.
