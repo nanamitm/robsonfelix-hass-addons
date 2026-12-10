@@ -51,3 +51,16 @@ test("statusline fallback tolerates a missing rate-limit window", () => {
   assert.equal(state.session_used_percent, null);
   assert.equal(state.weekly_used_percent, 28);
 });
+
+test("null and blank numeric fields stay null instead of coercing to zero", () => {
+  const state = toState({
+    five_hour: { utilization: null, resets_at: null },
+    seven_day: { utilization: "", resets_at: null },
+    extra_usage: { is_enabled: true, utilization: null, used_credits: "", monthly_limit: "bad", decimal_places: 2 },
+  }, "pro");
+  assert.equal(state.session_used_percent, null);
+  assert.equal(state.weekly_used_percent, null);
+  assert.equal(state.extra_usage_percent, null);
+  assert.equal(state.extra_usage_used, null);
+  assert.equal(state.extra_usage_limit, null);
+});

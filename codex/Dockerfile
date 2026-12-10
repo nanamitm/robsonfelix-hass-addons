@@ -115,7 +115,7 @@ RUN apk add --no-cache --virtual .build-deps \
 
 # Pre-cache Playwright MCP server (npx cache avoids /usr/local/bin/mcp conflict with hass-mcp)
 ENV NPM_CONFIG_CACHE=/root/.npm
-RUN npx @playwright/mcp --version || true
+RUN npx -y @playwright/mcp --version
 
 # Install Home Assistant CLI (ha command). Both architectures this add-on
 # supports are published upstream, so a 404 here is a real failure.
@@ -144,7 +144,7 @@ ENV PATH="/root/.local/bin:${PATH}"
 
 WORKDIR /homeassistant
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=3 \
     CMD curl -sf http://localhost:7681/ || exit 1
 
 ENTRYPOINT []

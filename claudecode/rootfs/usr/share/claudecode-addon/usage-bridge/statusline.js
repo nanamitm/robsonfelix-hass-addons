@@ -4,6 +4,8 @@ const statePath = process.env.CLAUDE_STATUSLINE_FILE
   || "/homeassistant/.claudecode/statusline-rate-limits.json";
 
 function finiteNumber(value) {
+  if (value === null || value === undefined || typeof value === "boolean") return null;
+  if (typeof value === "string" && value.trim() === "") return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }

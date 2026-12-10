@@ -237,5 +237,18 @@ class TestStdinRunner(unittest.TestCase):
         self.assertIn("task runner ready", out)
 
 
+
+    def test_unsafe_run_id_is_sanitized_in_log_path(self):
+        self.start()
+        self.send({"prompt": "hi", "run_id": "../../escape/dir"})
+        finished = self.events.wait("claudecode_run_finished")[0]
+        self.assertTrue(finished["success"])
+        self.assertEqual(finished["run_id"], "../../escape/dir")
+        log_path = os.path.realpath(finished["log_path"])
+        log_dir = os.path.realpath(self.log_dir)
+        self.assertTrue(log_path.startswith(log_dir + os.sep), log_path)
+        self.assertTrue(os.path.isfile(log_path))
+
+
 if __name__ == "__main__":
     unittest.main()

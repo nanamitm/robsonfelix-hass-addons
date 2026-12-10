@@ -172,3 +172,20 @@ assert calls == ['install -g @anthropic-ai/claude-code@3.0.0'], calls
 out, calls = run_update('2.0.0', '3.0.0', arch='aarch64', broken='3.0.0')
 assert calls[-1] == 'install -g @anthropic-ai/claude-code@2.0.0', calls
 print('PASS: AVX gate and auto-update skip, install and rollback')
+
+# Corrupted settings.json is backed up and reset rather than aborting startup before ttyd.
+with tempfile.TemporaryDirectory(prefix='claude-corrupt-') as tmp:
+    base = Path(tmp)
+    persist = base / 'homeassistant/.claudecode'
+    persist.mkdir(parents=True)
+    (persist / 'settings.json').write_text('{not valid json')
+    result = boot(base, {
+        'auto_update_claude': False, 'usage_sensors': False, 'enable_mcp': False,
+        'session_persistence': False, 'working_directory': str(base / 'homeassistant')})
+    assert result.returncode == 0, result.stderr
+    assert 'is invalid JSON; backing up and resetting' in result.stdout, result.stdout
+    assert (base / 'args').exists(), result.stdout
+    assert list(persist.glob('settings.json.broken.*')), 'broken settings backup missing'
+    settings = json.loads((persist / 'settings.json').read_text())
+    assert settings['statusLine']['type'] == 'command'
+    print('PASS: corrupted settings.json is backed up and recovered')

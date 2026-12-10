@@ -61,10 +61,18 @@ while IFS= read -r line; do
         if run_active; then
             echo "[INFO] task runner: aborting current run"
             touch "$RUN_DIR/aborted"
-            PGID=$(cat "$RUN_DIR/pgid" 2>/dev/null)
-            [ -n "$PGID" ] && kill -TERM -- "-$PGID" 2>/dev/null
-            sleep 2
-            [ -n "$PGID" ] && kill -KILL -- "-$PGID" 2>/dev/null
+            PGID=""
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                PGID=$(cat "$RUN_DIR/pgid" 2>/dev/null)
+                [ -n "$PGID" ] && break
+                run_active || break
+                sleep 0.1
+            done
+            if [ -n "$PGID" ]; then
+                kill -TERM -- "-$PGID" 2>/dev/null
+                sleep 2
+                kill -0 -- "-$PGID" 2>/dev/null && kill -KILL -- "-$PGID" 2>/dev/null
+            fi
         else
             echo "[INFO] task runner: abort received but no run is active"
         fi
@@ -97,7 +105,9 @@ while IFS= read -r line; do
     fi
 
     TS=$(date +%Y%m%d-%H%M%S)
-    LOG_FILE="${LOG_DIR}/${RUN_ID}-${TS}.log"
+    SAFE_RUN_ID=$(printf '%s' "$RUN_ID" | tr -cs 'A-Za-z0-9._-' '_' | sed -e 's/\.\./_/g' -e 's/^[_.-]*//' -e 's/[_.-]*$//')
+    [ -z "$SAFE_RUN_ID" ] && SAFE_RUN_ID="task"
+    LOG_FILE="${LOG_DIR}/${SAFE_RUN_ID}-${TS}.log"
     rm -f "$RUN_DIR/aborted" "$RUN_DIR/pgid"
     printf '%s' "$PROMPT" > "$RUN_DIR/prompt"
     echo "$MODEL" > "$RUN_DIR/model"
@@ -110,15 +120,17 @@ while IFS= read -r line; do
     (
         START=$(date +%s)
         setsid bash -c '
-            echo $$ > '"$RUN_DIR"'/pgid
-            ARGS=(-p "$(cat '"$RUN_DIR"'/prompt)")
-            MODEL=$(cat '"$RUN_DIR"'/model)
+            run_dir="$1"
+            max_secs="$2"
+            echo $$ > "$run_dir/pgid"
+            ARGS=(-p "$(cat "$run_dir/prompt")")
+            MODEL=$(cat "$run_dir/model")
             [ -n "$MODEL" ] && ARGS+=(--model "$MODEL")
             while IFS= read -r tool; do
                 ARGS+=(--allowedTools "$tool")
-            done < <(jq -r ".[]" '"$RUN_DIR"'/tools)
-            exec timeout '"$((MAX_MINUTES * 60))"' claude "${ARGS[@]}"
-        ' > "$LOG_FILE" 2>&1
+            done < <(jq -r ".[]" "$run_dir/tools")
+            exec timeout "$max_secs" claude "${ARGS[@]}"
+        ' _ "$RUN_DIR" "$((MAX_MINUTES * 60))" > "$LOG_FILE" 2>&1
         CODE=$?
         DURATION=$(( $(date +%s) - START ))
         ABORTED=false

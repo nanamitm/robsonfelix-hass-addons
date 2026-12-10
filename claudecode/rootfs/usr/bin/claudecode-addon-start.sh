@@ -24,7 +24,13 @@
   USAGE_SENSORS=$(jq -r 'if .usage_sensors == null then true else .usage_sensors end' /data/options.json) && \
   USAGE_POLL=$(jq -r '.usage_poll_seconds // 300' /data/options.json) && \
   SETTINGS_FILE=/root/.claude/settings.json && \
-  [ -f "$SETTINGS_FILE" ] || echo '{}' > "$SETTINGS_FILE" && \
+  if [ ! -f "$SETTINGS_FILE" ]; then \
+    echo '{}' > "$SETTINGS_FILE"; \
+  elif ! jq -e 'type == "object"' "$SETTINGS_FILE" > /dev/null 2>&1; then \
+    echo "[WARN] $SETTINGS_FILE is invalid JSON; backing up and resetting to {}"; \
+    cp "$SETTINGS_FILE" "${SETTINGS_FILE}.broken.$(date +%s)" 2>/dev/null || true; \
+    echo '{}' > "$SETTINGS_FILE"; \
+  fi && \
   jq 'if .permissions.allow then .permissions.allow |= map(select((type != "string") or (startswith("Glob(") | not))) else . end' "$SETTINGS_FILE" > /tmp/settings.tmp && \
   mv /tmp/settings.tmp "$SETTINGS_FILE" && \
   if ! jq -e '.statusLine' "$SETTINGS_FILE" > /dev/null 2>&1; then \
@@ -177,15 +183,15 @@
   if [ "$USAGE_SENSORS" = "true" ]; then \
     (while true; do \
       SERVICE=$(curl -fsS -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/services/mqtt 2>/dev/null || true); \
-      MQTT_HOST=$(printf '%s' "$SERVICE" | jq -r '.data.host // empty'); \
+      MQTT_HOST=$(printf '%s' "$SERVICE" | jq -r '.data.host // empty' 2>/dev/null || true); \
       if [ -z "$MQTT_HOST" ]; then echo '[WARN] Claude usage sensors need an MQTT broker; retrying in 30s'; sleep 30; continue; fi; \
-      export MQTT_HOST MQTT_PORT=$(printf '%s' "$SERVICE" | jq -r '.data.port // 1883') \
-        MQTT_SSL=$(printf '%s' "$SERVICE" | jq -r '.data.ssl // false') \
-        MQTT_USERNAME=$(printf '%s' "$SERVICE" | jq -r '.data.username // empty') \
-        MQTT_PASSWORD=$(printf '%s' "$SERVICE" | jq -r '.data.password // empty') \
+      export MQTT_HOST MQTT_PORT=$(printf '%s' "$SERVICE" | jq -r '.data.port // 1883' 2>/dev/null || echo 1883) \
+        MQTT_SSL=$(printf '%s' "$SERVICE" | jq -r '.data.ssl // false' 2>/dev/null || echo false) \
+        MQTT_USERNAME=$(printf '%s' "$SERVICE" | jq -r '.data.username // empty' 2>/dev/null || true) \
+        MQTT_PASSWORD=$(printf '%s' "$SERVICE" | jq -r '.data.password // empty' 2>/dev/null || true) \
         CLAUDE_HOME="$PERSIST_DIR" CLAUDE_STATUSLINE_FILE="$PERSIST_DIR/statusline-rate-limits.json" \
         USAGE_POLL_SECONDS="$USAGE_POLL" CLAUDE_VERSION="$INSTALLED_VERSION"; \
-      node /usr/share/claudecode-addon/usage-bridge/index.js || true; sleep 10; \
+      env -u SUPERVISOR_TOKEN -u HA_TOKEN -u HA_URL node /usr/share/claudecode-addon/usage-bridge/index.js || true; sleep 10; \
     done) & \
   fi && \
   if [ -d "$WORKING_DIR" ]; then \

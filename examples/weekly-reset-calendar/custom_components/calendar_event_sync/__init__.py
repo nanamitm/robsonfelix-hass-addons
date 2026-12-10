@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -30,7 +30,6 @@ CONF_START_DATE_TIME = "start_date_time"
 CONF_END_DATE_TIME = "end_date_time"
 
 _LOGGER = logging.getLogger(__name__)
-_LOCK = asyncio.Lock()
 
 SERVICE_SCHEMA = vol.Schema(
     {
@@ -45,6 +44,7 @@ SERVICE_SCHEMA = vol.Schema(
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Register the calendar event replacement service."""
+    lock = asyncio.Lock()
 
     async def async_replace_event(call: ServiceCall) -> None:
         entity_id: str = call.data[CONF_ENTITY_ID]
@@ -67,10 +67,10 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
                 f"Calendar does not support creating and deleting events: {entity_id}"
             )
 
-        day_start = datetime.combine(start.date(), time.min, tzinfo=start.tzinfo)
-        day_end = day_start + timedelta(days=1)
+        day_start = dt_util.start_of_local_day(start)
+        day_end = dt_util.start_of_local_day(start + timedelta(days=1))
 
-        async with _LOCK:
+        async with lock:
             events = await entity.async_get_events(hass, day_start, day_end)
             matching = [event for event in events if event.summary == summary and event.uid]
 
