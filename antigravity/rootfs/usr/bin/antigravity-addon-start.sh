@@ -13,6 +13,8 @@ THEME=$(opt '.terminal_theme // "dark"')
 WORKDIR=$(opt '.working_directory // "/homeassistant"')
 SESSION_PERSIST=$(opt 'if .session_persistence == null then true else .session_persistence end')
 AUTO_UPDATE=$(opt '.auto_update_antigravity // false')
+USAGE_SENSORS=$(opt 'if .usage_sensors == null then true else .usage_sensors end')
+USAGE_POLL=$(opt '.usage_poll_seconds // 300')
 
 if [ ! -d "$WORKDIR" ]; then
     echo "[WARN] working_directory $WORKDIR does not exist; using /homeassistant"
@@ -55,6 +57,44 @@ fi
 chmod 600 "${MCP_TEMP}.next"
 mv -f "${MCP_TEMP}.next" "$MCP_CONFIG"
 rm -f "$MCP_TEMP"
+
+start_usage_bridge() {
+    local service host port ssl username password
+    service=$(curl -fsS -H "Authorization: Bearer $SUPERVISOR_TOKEN" \
+        http://supervisor/services/mqtt 2>/dev/null) || service=''
+    if [ -z "$service" ]; then
+        echo '[WARN] Usage sensors need an MQTT broker; start one and restart this add-on'
+        return
+    fi
+    host=$(jq -r '.data.host // empty' <<< "$service")
+    port=$(jq -r '.data.port // 1883' <<< "$service")
+    ssl=$(jq -r '.data.ssl // false' <<< "$service")
+    username=$(jq -r '.data.username // empty' <<< "$service")
+    password=$(jq -r '.data.password // empty' <<< "$service")
+    if [ -z "$host" ]; then
+        echo '[WARN] MQTT service has no hostname; usage sensors are unavailable'
+        return
+    fi
+
+    # Keep broker credentials in the bridge process, away from the ttyd shell.
+    (
+        unset SUPERVISOR_TOKEN HA_TOKEN HA_URL
+        export MQTT_HOST="$host" MQTT_PORT="$port" MQTT_SSL="$ssl" \
+            MQTT_USERNAME="$username" MQTT_PASSWORD="$password" \
+            USAGE_POLL_SECONDS="$USAGE_POLL"
+        while true; do
+            node /usr/share/antigravity-addon/usage-bridge/index.js || true
+            sleep 30
+        done
+    ) &
+    echo "[INFO] Usage sensors publishing every ${USAGE_POLL}s"
+}
+
+if [ "$USAGE_SENSORS" = "true" ]; then
+    start_usage_bridge
+else
+    echo '[INFO] Usage sensors disabled'
+fi
 
 if [ "$THEME" = "dark" ]; then
     COLORS='background=#1e1e2e,foreground=#cdd6f4,cursor=#f5e0dc'

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.2] - 2026-12-10
+
+### Added
+- Publish model quota remaining, used, and reset sensors through MQTT Discovery.
+- Read usage through the official `agy usage --json` command without accessing or refreshing credentials separately.
+
 ## [0.1.1] - 2026-12-10
 
 ### Added

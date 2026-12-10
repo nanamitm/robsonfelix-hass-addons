@@ -62,7 +62,11 @@ jobs:
           for f in claudecode/rootfs/usr/share/claudecode-addon/usage-bridge/*.js; do
             node --check "$f"
           done
+          for f in antigravity/rootfs/usr/share/antigravity-addon/usage-bridge/*.js; do
+            node --check "$f"
+          done
           node --test claudecode/tests/*.test.js
+          node --test antigravity/tests/*.test.mjs
 
   entrypoint:
     name: Entrypoint

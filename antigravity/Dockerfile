@@ -9,7 +9,7 @@ LABEL org.opencontainers.image.licenses="MIT"
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TERM=xterm-256color SHELL=/bin/bash
 
 RUN apk add --no-cache \
-    bash ca-certificates coreutils curl git jq ncurses openssh-client \
+    bash ca-certificates coreutils curl git jq ncurses nodejs openssh-client \
     ripgrep tmux vim nano && update-ca-certificates
 
 ARG BUILD_ARCH
@@ -36,6 +36,7 @@ RUN curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
 RUN mkdir -p /homeassistant /homeassistant/.antigravity /root/.local/bin
 COPY rootfs /
 RUN chmod +x /usr/bin/antigravity-addon-start.sh /usr/local/bin/hass-mcp-addon
+RUN for f in /usr/share/antigravity-addon/usage-bridge/*.js; do node --check "$f"; done
 
 ENV HOME=/homeassistant/.antigravity
 WORKDIR /homeassistant

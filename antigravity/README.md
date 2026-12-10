@@ -43,11 +43,32 @@ before restarting Home Assistant after a configuration change.
 | `working_directory` | `/homeassistant` | Initial terminal directory |
 | `session_persistence` | `true` | Keep the terminal session in tmux across browser reconnects |
 | `auto_update_antigravity` | `false` | Check Google's release manifest and update the CLI on add-on startup |
+| `usage_sensors` | `true` | Publish model quota sensors through MQTT Discovery |
+| `usage_poll_seconds` | `300` | Seconds between quota checks |
 
 The add-on installs Google's musl build from the official release manifest.
 An update verifies the published SHA-512 checksum and starts the new binary
 before replacing the old one. This option controls the add-on's startup check;
 Antigravity CLI may also update itself during normal use.
+
+## Usage and quota sensors
+
+Run `agy usage` in the terminal for an immediate quota report. With a configured
+MQTT broker and `usage_sensors` enabled, the add-on also publishes Home Assistant
+sensors for each model group's five-hour and weekly quotas: used percentage,
+remaining percentage, and reset time when provided. The add-on checks every five
+minutes by default. A diagnostic sensor reports whether fresh usage data is
+available. Sensors become unavailable if the CLI cannot fetch a fresh report.
+
+The implementation was informed by
+[Antigravity Usage Checker](https://github.com/tungcorn/antigravity-usage-checker),
+which monitors quota from the IDE's local language server. This add-on runs the
+CLI without that server, so it uses Google's documented
+[`agy usage --json`](https://antigravity.google/docs/cli/commands/usage/)
+command instead. The bridge does not read or copy OAuth tokens. Usage reporting
+requires a signed-in Antigravity account; `agy usage` does not support Gemini
+API key sign-in. A Mosquitto broker or another MQTT broker must be configured in
+Home Assistant for the sensors to appear.
 
 ## Troubleshooting
 

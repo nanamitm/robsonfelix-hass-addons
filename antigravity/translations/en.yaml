@@ -17,3 +17,9 @@ configuration:
   auto_update_antigravity:
     name: Update Antigravity on startup
     description: Check for the latest official CLI release when the add-on starts.
+  usage_sensors:
+    name: Usage sensors
+    description: Publish model quota usage and reset times to Home Assistant through MQTT.
+  usage_poll_seconds:
+    name: Usage poll interval
+    description: Seconds between quota checks through the Antigravity CLI.

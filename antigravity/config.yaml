@@ -1,6 +1,6 @@
 name: Antigravity CLI
 description: Run Google Antigravity CLI in Home Assistant to edit automations and manage your configuration
-version: "0.1.1"
+version: "0.1.2"
 slug: antigravity
 url: https://github.com/nanamitm/robsonfelix-hass-addons
 arch:
@@ -13,6 +13,8 @@ panel_icon: mdi:rocket-launch
 panel_title: Antigravity
 homeassistant_api: true
 auth_api: true
+services:
+  - mqtt:want
 hassio_api: true
 hassio_role: manager
 full_access: true
@@ -30,6 +32,8 @@ options:
   working_directory: /homeassistant
   session_persistence: true
   auto_update_antigravity: false
+  usage_sensors: true
+  usage_poll_seconds: 300
 schema:
   enable_mcp: bool
   terminal_font_size: int(10,24)
@@ -37,5 +41,7 @@ schema:
   working_directory: str
   session_persistence: bool
   auto_update_antigravity: bool
+  usage_sensors: bool
+  usage_poll_seconds: int(60,3600)
 environment:
   TERM: xterm-256color
