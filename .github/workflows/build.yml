@@ -55,7 +55,8 @@ jobs:
           docker run --rm --entrypoint /bin/bash addon-test -c \
             'ttyd --version && tmux -f /root/.tmux.conf start-server'
           if [ "${{ matrix.addon }}" != antigravity ]; then
-            docker run --rm --entrypoint test addon-test -s /usr/share/ttyd/index.html
+            docker run --rm --entrypoint /bin/sh addon-test -c \
+              'test -s /usr/share/ttyd/index.html'
           fi
       - name: Check Antigravity CLI
         if: matrix.addon == 'antigravity'
