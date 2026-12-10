@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.1] - 2026-12-10
+
+### Added
+- Added a floating planet icon for the Home Assistant add-on store.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added
